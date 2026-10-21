@@ -1,0 +1,56 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { CalendarDays, House, ShoppingBag, Star, UserRound } from 'lucide-react';
+import { useStore } from '@/store/store';
+export const destinations = [
+  { href: '/', label: 'Home', icon: House },
+  { href: '/originals', label: 'Originals', icon: Star },
+  { href: '/upcomings', label: 'Upcomings', icon: CalendarDays },
+  { href: '/cart', label: 'Cart', icon: ShoppingBag },
+  { href: '/account', label: 'My Account', icon: UserRound },
+];
+export function Navigation({ desktop = false }: { desktop?: boolean }) {
+  const path = usePathname();
+  const { cart } = useStore();
+  const count = cart.reduce((n, i) => n + i.quantity, 0);
+  return (
+    <nav
+      className={desktop ? 'desktop-nav' : 'bottom-nav'}
+      aria-label={desktop ? 'Desktop primary navigation' : 'Primary navigation'}
+    >
+      {destinations.map(({ href, label, icon: Icon }) => {
+        const active =
+          href === '/'
+            ? path === '/' || path === '/shop' || path === '/search'
+            : path.startsWith(href) ||
+              (href === '/account' && path === '/wishlist') ||
+              (href === '/originals' && path === '/collections');
+        return (
+          <Link
+            key={href}
+            href={href}
+            className={active ? 'active' : ''}
+            aria-current={active ? 'page' : undefined}
+          >
+            <span className="nav-icon">
+              <Icon
+                size={21}
+                strokeWidth={active ? 2.4 : 1.6}
+                fill={
+                  active && ['Home', 'Originals', 'Cart'].includes(label) ? 'currentColor' : 'none'
+                }
+              />
+              {href === '/cart' && count > 0 && (
+                <span className="badge" aria-label={`${count} items`}>
+                  {count}
+                </span>
+              )}
+            </span>
+            <span>{label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
