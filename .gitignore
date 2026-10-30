@@ -7,3 +7,6 @@ out/
 !.env.example
 dev.log
 dev-error.log
+test-results/
+playwright-report/
+.local/

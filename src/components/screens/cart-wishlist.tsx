@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { BadgePercent, ChevronRight, Heart, MoreVertical, ArrowRight } from 'lucide-react';
 import { useStore } from '@/store/store';
-import { catalogue } from '@/lib/catalogue-service';
+import { useCatalogue, CatalogueStatus } from '@/store/catalogue';
 import { totals, validateCoupon } from '@/lib/commerce';
 import { Empty, Modal, PageHeading, Photo, Price } from '@/components/ui/primitives';
 import { CartLine, OrderTotals } from '@/components/cart/cart-components';
 export function Cart() {
+  const catalogue = useCatalogue();
   const store = useStore();
   const [clear, setClear] = useState(false);
   const [couponOpen, setCouponOpen] = useState(false);
@@ -23,6 +24,7 @@ export function Cart() {
   return (
     <div className="page cart-page">
       <PageHeading title="Cart" />
+      <CatalogueStatus />
       {store.cart.length ? (
         <>
           <div className="cart-subheading">
@@ -45,7 +47,7 @@ export function Cart() {
               <Link href="/checkout" className="button full">
                 Proceed to Checkout <ArrowRight size={16} />
               </Link>
-              <p className="small-note">A frontend demo. No real payment or order.</p>
+              <p className="small-note">Bag saved in this browser only. No real payment or order.</p>
             </aside>
           </div>
         </>
@@ -83,7 +85,7 @@ export function Cart() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const message = validateCoupon(code, totals(store.cart).subtotal);
+              const message = validateCoupon(code, totals(store.cart, '', catalogue.products).subtotal);
               setError(message || '');
               if (!message) {
                 store.setCoupon('ZEUS10');
@@ -127,6 +129,7 @@ export function Cart() {
   );
 }
 export function Wishlist() {
+  const catalogue = useCatalogue();
   const store = useStore();
   const [tab, setTab] = useState('Saved Items');
   const [menu, setMenu] = useState<string | null>(null);
@@ -136,6 +139,8 @@ export function Wishlist() {
   return (
     <div className="page wishlist-page">
       <PageHeading title="Wishlist" back />
+      <p className="small-note">Saved in this browser only; not synced to your account.</p>
+      <CatalogueStatus />
       <div className="segmented">
         {['Saved Items', 'Recently Viewed'].map((value) => (
           <button

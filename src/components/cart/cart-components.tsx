@@ -2,11 +2,12 @@
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import type { CartItem } from '@/types';
-import { catalogue } from '@/lib/catalogue-service';
+import { useCatalogue } from '@/store/catalogue';
 import { money, stockFor, totals } from '@/lib/commerce';
 import { useStore } from '@/store/store';
 import { Photo, Price } from '@/components/ui/primitives';
 export function QuantityControl({ item }: { item: CartItem }) {
+  const catalogue = useCatalogue();
   const store = useStore();
   return (
     <div className="quantity-control">
@@ -20,7 +21,7 @@ export function QuantityControl({ item }: { item: CartItem }) {
       <span aria-live="polite">{item.quantity}</span>
       <button
         aria-label={`Increase ${catalogue.get(item.productId)?.name} quantity`}
-        disabled={item.quantity >= stockFor(item.productId, item.size)}
+        disabled={item.quantity >= stockFor(item.productId, item.size, catalogue.products)}
         onClick={() => store.quantity(item.productId, item.size, item.quantity + 1)}
       >
         <Plus size={13} />
@@ -29,8 +30,10 @@ export function QuantityControl({ item }: { item: CartItem }) {
   );
 }
 export function CartLine({ item, editable = true }: { item: CartItem; editable?: boolean }) {
-  const p = catalogue.get(item.productId)!;
+  const catalogue = useCatalogue();
+  const p = catalogue.get(item.productId);
   const store = useStore();
+  if (!p) return <div className="cart-line"><p>{catalogue.loading ? 'Loading item…' : 'This item is currently unavailable.'}</p><button className="text-button" onClick={() => store.remove(item.productId, item.size)}>Remove unavailable item</button></div>;
   return (
     <article className="cart-line">
       <Link href={`/product/${p.id}`} className="list-thumbnail">
@@ -60,8 +63,9 @@ export function CartLine({ item, editable = true }: { item: CartItem; editable?:
   );
 }
 export function OrderTotals() {
+  const catalogue = useCatalogue();
   const store = useStore();
-  const values = totals(store.cart, store.coupon);
+  const values = totals(store.cart, store.coupon, catalogue.products);
   return (
     <dl className="totals">
       <div>

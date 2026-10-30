@@ -1,0 +1,113 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+model Collection {
+  id        String   @id
+  name      String
+  segment   String
+  tagline   String
+  image     String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+
+  @@map("collections")
+}
+
+model Product {
+  id            String        @id
+  name          String
+  category      String
+  /// Real FK. NULL when the frontend collection key has no Collection row (e.g. "noir").
+  collectionId  String?
+  /// Frontend collection identifier. Always set, so no product loses its collection reference.
+  collectionKey String
+  color         String
+  /// Whole Indian rupees (frontend convention). Integer, never float.
+  price         Int
+  image         String
+  images        String[]
+  description   String
+  material      String
+  rating        Decimal       @db.Decimal(2, 1)
+  reviews       Int           @default(0)
+  status        ProductStatus @default(ACTIVE)
+  sortOrder     Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  collection Collection?      @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  variants   ProductVariant[]
+
+  @@index([category])
+  @@index([collectionKey])
+  @@index([status, sortOrder])
+  @@map("products")
+}
+
+model ProductVariant {
+  id        String   @id @default(uuid())
+  productId String
+  size      String
+  stock     Int      @default(0)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, size])
+  @@map("product_variants")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  /// Always stored trimmed + lowercase (enforced by the API and a CHECK constraint).
+  email        String   @unique
+  /// Argon2id hash. Never returned by any API.
+  passwordHash String
+  role         UserRole @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  /// SHA-256 of the random session token. The raw token only ever exists in the customer's cookie.
+  tokenHash String    @unique
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}

@@ -1,16 +1,15 @@
-import type { CartItem } from '@/types';
-import { catalogue } from './catalogue-service';
+import type { CartItem, Product } from '@/types';
 export const money = (value: number) =>
   new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
     maximumFractionDigits: 0,
   }).format(value);
-export const stockFor = (id: string, size: string) =>
-  Math.min(5, catalogue.get(id)?.variants.find((v) => v.size === size)?.stock ?? 0);
-export function totals(cart: CartItem[], coupon = '') {
+export const stockFor = (id: string, size: string, products: Product[]) =>
+  Math.min(5, products.find((p) => p.id === id)?.variants.find((v) => v.size === size)?.stock ?? 0);
+export function totals(cart: CartItem[], coupon = '', products: Product[]) {
   const subtotal = cart.reduce(
-    (sum, item) => sum + (catalogue.get(item.productId)?.price ?? 0) * item.quantity,
+    (sum, item) => sum + (products.find((p) => p.id === item.productId)?.price ?? 0) * item.quantity,
     0,
   );
   const discount =
@@ -23,7 +22,7 @@ export function validateCoupon(code: string, subtotal: number): string | null {
   if (subtotal < 5000) return 'ZEUS10 requires a subtotal of at least ₹5,000.';
   return null;
 }
-export function sanitizeCart(value: unknown): CartItem[] {
+export function sanitizeCart(value: unknown, products?: Product[]): CartItem[] {
   if (!Array.isArray(value)) return [];
   const result: CartItem[] = [];
   for (const item of value) {
@@ -35,7 +34,7 @@ export function sanitizeCart(value: unknown): CartItem[] {
       item.quantity < 1
     )
       continue;
-    const max = stockFor(item.productId, item.size);
+    const max = products ? stockFor(item.productId, item.size, products) : 5;
     if (!max) continue;
     const existing = result.find((i) => i.productId === item.productId && i.size === item.size);
     if (existing) existing.quantity = Math.min(max, existing.quantity + Math.floor(item.quantity));

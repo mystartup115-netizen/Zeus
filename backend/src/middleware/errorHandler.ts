@@ -3,6 +3,18 @@ import { ZodError } from "zod";
 import { AppError } from "../utils/AppError";
 import { env } from "../config/env";
 
+const CONNECTION_CODES = new Set(["P1000", "P1001", "P1002", "P1008", "P1017", "P2010", "ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT", "ECONNRESET", "57P01", "08006", "08001"]);
+
+function isDatabaseConnectionError(err: any): boolean {
+  const code = String(err?.code ?? err?.cause?.code ?? "");
+  return CONNECTION_CODES.has(code) || err?.name === "PrismaClientInitializationError" || err?.name === "DatabaseNotConfiguredError";
+}
+
+function isDatabaseError(err: any): boolean {
+  const name = String(err?.name ?? "");
+  return name.startsWith("PrismaClient") || name === "DriverAdapterError" || /^P\d{4}$/.test(String(err?.code ?? ""));
+}
+
 // Every error leaves the API in this shape:
 // { success: false, error: { code, message, details? } }
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
@@ -31,13 +43,24 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
+  if (isDatabaseConnectionError(err)) {
+    console.error("Database unavailable:", err?.code ?? err?.name);
+    res.status(503).json({
+      success: false,
+      error: { code: "SERVICE_UNAVAILABLE", message: "Service temporarily unavailable, please try again shortly" },
+    });
+    return;
+  }
+
   console.error("Unhandled error:", err);
+  // Database errors can contain table/column/query details, so they are never sent to clients.
+  const hideDetails = env.isProduction || isDatabaseError(err);
   res.status(500).json({
     success: false,
     error: {
       code: "INTERNAL_ERROR",
       // Never leak internals in production
-      message: env.isProduction ? "Something went wrong" : String(err?.message ?? err),
+      message: hideDetails ? "Something went wrong" : String(err?.message ?? err),
     },
   });
 };

@@ -1,0 +1,39 @@
+# Existing frontend stays on Vercel. Repository root preserves the seed catalogue.
+services:
+  - type: web
+    name: zeus-api
+    runtime: node
+    plan: free
+    region: singapore
+    repo: https://github.com/mystartup115-netizen/Zeus
+    branch: main
+    buildCommand: npm ci --prefix backend --include=dev && npm run build --prefix backend
+    # Free services have no pre-deploy commands. Prisma locks migrations before startup.
+    startCommand: cd backend && npm run db:deploy && npx prisma migrate status && if [ "$SEED_ALLOW_PRODUCTION" = "true" ]; then npm run db:seed && npm run db:seed || exit 1; fi && npm start
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: zeus-postgres
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: https://zeus-eight-inky.vercel.app
+      - key: SESSION_TTL_DAYS
+        value: "7"
+      - key: SESSION_COOKIE_SAMESITE
+        value: lax
+      # Set true deliberately for the initial empty database; disable after verification.
+      - key: SEED_ALLOW_PRODUCTION
+        sync: false
+databases:
+  - name: zeus-postgres
+    plan: free
+    region: singapore
+    databaseName: zeus
+    postgresMajorVersion: "17"
+    ipAllowList: []
