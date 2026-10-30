@@ -15,7 +15,8 @@ import {
 } from '@/components/screens/account';
 import { Checkout } from '@/components/screens/checkout';
 import { Addresses } from '@/components/screens/addresses';
-import { catalogue } from '@/lib/catalogue-service';
+import { getServerProduct } from '@/lib/server-catalogue';
+export const dynamic = 'force-dynamic';
 const routes: Record<string, React.ReactNode> = {
   shop: <Shop />,
   search: <Shop search />,
@@ -37,15 +38,9 @@ const routes: Record<string, React.ReactNode> = {
   'account/orders': <Orders />,
   'account/orders/demo-001': <Orders detail />,
 };
-export async function generateStaticParams() {
-  return [
-    ...Object.keys(routes).map((path) => ({ slug: path.split('/') })),
-    ...catalogue.list().map((p) => ({ slug: ['product', p.id] })),
-  ];
-}
 export async function generateMetadata({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params;
-  const product = slug[0] === 'product' ? catalogue.get(slug[1]) : undefined;
+  const product = slug[0] === 'product' && slug.length === 2 ? await getServerProduct(slug[1]) : undefined;
   return {
     title:
       product?.name ||
@@ -56,7 +51,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
   const { slug } = await params;
   const path = slug.join('/');
   if (slug[0] === 'product' && slug.length === 2) {
-    const product = catalogue.get(slug[1]);
+    const product = await getServerProduct(slug[1]);
     if (!product) notFound();
     return <ProductDetail product={product} />;
   }

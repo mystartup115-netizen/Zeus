@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { StoreProvider } from '@/store/store';
+import { CatalogueProvider } from '@/store/catalogue';
+import { AuthProvider } from '@/store/auth';
 import { Shell } from '@/components/layout/shell';
 import { brand } from '@/config/brand';
 import './globals.css';
@@ -17,9 +19,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
-        <StoreProvider>
+        <CatalogueProvider><AuthProvider><StoreProvider>
           <Shell>{children}</Shell>
-        </StoreProvider>
+        </StoreProvider></AuthProvider></CatalogueProvider>
       </body>
     </html>
   );

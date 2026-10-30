@@ -9,20 +9,21 @@ import {
   type ReactNode,
 } from 'react';
 import type { Address, CartItem, Customer, StoreState } from '@/types';
-import { catalogue } from '@/lib/catalogue-service';
+import { useCatalogue } from './catalogue';
+import { useAuth } from './auth';
 import { sanitizeCart, stockFor } from '@/lib/commerce';
 const KEY = 'zeus-store-v1';
 const initial: StoreState = {
   cart: [],
   wishlist: [],
   recent: [],
-  customer: { name: 'Alex Morgan', email: 'alex@example.com' },
   addresses: [],
   reminders: [],
   coupon: '',
   newsletter: false,
 };
 interface Store extends StoreState {
+  customer: Customer | null;
   ready: boolean;
   notice: string;
   storageError: boolean;
@@ -33,7 +34,6 @@ interface Store extends StoreState {
   clear: () => void;
   toggleWish: (id: string) => void;
   view: (id: string) => void;
-  setCustomer: (customer: Customer | null) => void;
   saveAddress: (address: Address) => void;
   deleteAddress: (id: string) => void;
   toggleReminder: (id: string) => void;
@@ -42,6 +42,8 @@ interface Store extends StoreState {
 }
 const Context = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const catalogue = useCatalogue();
+  const auth = useAuth();
   const [state, setState] = useState<StoreState>(initial);
   const ref = useRef(state);
   const [ready, setReady] = useState(false);
@@ -61,7 +63,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             Array.isArray(v)
               ? [
                   ...new Set(
-                    v.filter((id): id is string => typeof id === 'string' && !!catalogue.get(id)),
+                    v.filter((id): id is string => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(id)),
                   ),
                 ].slice(0, 20)
               : [];
@@ -74,17 +76,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 : [],
             ).map((productId) => ({ productId })),
             recent: validIds(data.recent),
-            customer:
-              data.customer === null
-                ? null
-                : data.customer &&
-                    typeof data.customer.name === 'string' &&
-                    typeof data.customer.email === 'string'
-                  ? {
-                      name: data.customer.name.slice(0, 80),
-                      email: data.customer.email.slice(0, 120),
-                    }
-                  : initial.customer,
             addresses: Array.isArray(data.addresses)
               ? data.addresses
                   .filter(
@@ -131,14 +122,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (catalogue.get(id))
         update((s) => ({ ...s, recent: [id, ...s.recent.filter((v) => v !== id)].slice(0, 20) }));
     },
-    [update],
+    [update, catalogue],
   );
   const add = (id: string, size: string) => {
-    if (!ready) {
+    if (!ready || catalogue.loading || catalogue.error) {
       notify('Your saved bag is still loading. Please try again.');
       return false;
     }
-    const max = stockFor(id, size);
+    const max = stockFor(id, size, catalogue.products);
     if (!max) {
       notify('Choose an available size first.');
       return false;
@@ -161,14 +152,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   };
   const value: Store = {
     ...state,
-    ready,
+    customer: auth.customer,
+    ready: ready && !catalogue.loading,
     notice,
     storageError,
     notify,
     add,
     view,
     quantity: (id, size, quantity) => {
-      if (quantity < 1 || quantity > stockFor(id, size)) return;
+      if (quantity < 1 || quantity > stockFor(id, size, catalogue.products)) return;
       update((s) => ({
         ...s,
         cart: s.cart.map((i) => (i.productId === id && i.size === size ? { ...i, quantity } : i)),
@@ -186,7 +178,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             : [...s.wishlist, { productId: id }],
         }));
     },
-    setCustomer: (customer) => update((s) => ({ ...s, customer })),
     saveAddress: (address) =>
       update((s) => ({
         ...s,

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CalendarDays, House, ShoppingBag, Star, UserRound } from 'lucide-react';
 import { useStore } from '@/store/store';
+import { useAuth } from '@/store/auth';
 export const destinations = [
   { href: '/', label: 'Home', icon: House },
   { href: '/originals', label: 'Originals', icon: Star },
@@ -13,6 +14,7 @@ export const destinations = [
 export function Navigation({ desktop = false }: { desktop?: boolean }) {
   const path = usePathname();
   const { cart } = useStore();
+  const { customer, loading } = useAuth();
   const count = cart.reduce((n, i) => n + i.quantity, 0);
   return (
     <nav
@@ -32,6 +34,7 @@ export function Navigation({ desktop = false }: { desktop?: boolean }) {
             href={href}
             className={active ? 'active' : ''}
             aria-current={active ? 'page' : undefined}
+            aria-label={href === '/account' ? `My Account — ${loading ? 'checking session' : customer ? `signed in as ${customer.name}` : 'sign in'}` : undefined}
           >
             <span className="nav-icon">
               <Icon

@@ -42,6 +42,7 @@ export interface Address {
   pin: string;
 }
 export interface Customer {
+  id: string;
   name: string;
   email: string;
 }
@@ -49,7 +50,6 @@ export interface StoreState {
   cart: CartItem[];
   wishlist: WishlistItem[];
   recent: string[];
-  customer: Customer | null;
   addresses: Address[];
   reminders: string[];
   coupon: string;

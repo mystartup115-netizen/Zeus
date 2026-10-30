@@ -122,7 +122,7 @@ export function DemoNote({ children }: { children?: ReactNode }) {
       <span className="eyebrow">FRONTEND DEMO</span>
       <p>
         {children ??
-          'Sample data, saved only in this browser. No server account or real transaction is created.'}
+          'This feature is a preview. Its data stays in this browser; no real order or payment is created.'}
       </p>
     </div>
   );

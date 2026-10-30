@@ -22,7 +22,7 @@ export function createApp() {
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: "1mb" }));
+  app.use(express.json({ limit: "100kb" }));
   if (env.nodeEnv !== "test") app.use(morgan(env.isProduction ? "combined" : "dev"));
 
   app.use(

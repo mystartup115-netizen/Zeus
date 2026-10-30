@@ -4,10 +4,12 @@ import Link from 'next/link';
 import { Check, CreditCard, LockKeyhole, Smartphone } from 'lucide-react';
 import { useStore } from '@/store/store';
 import { stockFor } from '@/lib/commerce';
+import { useCatalogue, CatalogueStatus } from '@/store/catalogue';
 import { AddressManager } from './addresses';
 import { CartLine, OrderTotals } from '@/components/cart/cart-components';
 import { DemoNote, Empty, Modal, PageHeading } from '@/components/ui/primitives';
 export function Checkout() {
+  const catalogue = useCatalogue();
   const store = useStore();
   const [address, setAddress] = useState('');
   const [payment, setPayment] = useState('upi');
@@ -19,7 +21,7 @@ export function Checkout() {
       setError('Add and select a shipping address to continue.');
       return;
     }
-    if (store.cart.some((i) => i.quantity > stockFor(i.productId, i.size))) {
+    if (catalogue.loading || catalogue.error || store.cart.some((i) => i.quantity > stockFor(i.productId, i.size, catalogue.products))) {
       setError('An item exceeds available stock. Please update your bag.');
       return;
     }
@@ -29,6 +31,7 @@ export function Checkout() {
   return (
     <div className="page checkout-page">
       <PageHeading title="Checkout" back />
+      <CatalogueStatus />
       <DemoNote>
         No payment is collected and no order is placed. Use sample address details to explore the
         checkout experience.

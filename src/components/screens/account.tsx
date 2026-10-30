@@ -26,12 +26,16 @@ import {
   Price,
   Wordmark,
 } from '@/components/ui/primitives';
-import { catalogue } from '@/lib/catalogue-service';
+import { useCatalogue, CatalogueStatus } from '@/store/catalogue';
+import { useAuth } from '@/store/auth';
 export function Account() {
+  const auth = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const store = useStore();
   const router = useRouter();
   const [logout, setLogout] = useState(false);
-  const customer = store.customer;
+  const customer = auth.customer;
   const links = [
     { label: 'My Orders', href: '/account/orders', icon: ClipboardList },
     { label: 'Wishlist', href: '/wishlist', icon: Heart },
@@ -57,13 +61,15 @@ export function Account() {
         <div>
           <h1>{customer?.name || `Welcome to ${brand.name}`}</h1>
           <p>{customer?.email || 'Your next chapter starts here.'}</p>
-          <span>LOCAL DEMO PROFILE</span>
+          <span>{auth.loading ? 'CHECKING SESSION' : customer ? 'CUSTOMER ACCOUNT' : 'NOT SIGNED IN'}</span>
         </div>
         <Link href="/account/settings" className="icon-button" aria-label="Account settings">
           <Settings size={20} />
         </Link>
       </header>
       <div className="account-panel">
+        <CatalogueStatus />
+        {(error || auth.error) && <p className="field-error" role="alert">{error || auth.error}<button className="text-button" onClick={() => void auth.refresh()}>Retry session check</button></p>}
         <nav aria-label="Account options">
           {links.map(({ label, href, icon: Icon, badge }) => (
             <Link className="account-row" key={href} href={href}>
@@ -80,7 +86,7 @@ export function Account() {
           ) : (
             <Link className="account-row logout-row" href="/signin">
               <LogOut size={21} />
-              <span>Demo sign-in</span>
+              <span>Sign in</span>
               <ChevronRight size={17} />
             </Link>
           )}
@@ -92,9 +98,9 @@ export function Account() {
         </div>
       </div>
       {logout && (
-        <Modal title="Leave this demo profile?" onClose={() => setLogout(false)}>
+        <Modal title="Log out of your account?" onClose={() => setLogout(false)}>
           <p>
-            Your bag and wishlist remain on this device. You can create a new demo profile any time.
+            Your bag and wishlist remain in this browser. Your server session will be ended.
           </p>
           <div className="modal-actions">
             <button className="button outline" onClick={() => setLogout(false)}>
@@ -102,10 +108,12 @@ export function Account() {
             </button>
             <button
               className="button"
-              onClick={() => {
-                store.setCustomer(null);
-                setLogout(false);
-                router.push('/signin');
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true); setError('');
+                try { await auth.logout(); setLogout(false); router.push('/signin'); }
+                catch (err) { setError((err as Error).message); setLogout(false); }
+                finally { setBusy(false); }
               }}
             >
               Log out
@@ -119,136 +127,87 @@ export function Account() {
 export function SignIn() {
   const [register, setRegister] = useState(false);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const auth = useAuth();
   const store = useStore();
   const router = useRouter();
   return (
     <div className="page narrow-page auth-page">
       <PageHeading title={register ? 'Join the movement.' : 'Welcome back.'} back />
       <Wordmark />
-      <DemoNote>
-        This creates a local demo profile, without a password or server authentication. Use sample
-        details.
-      </DemoNote>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const data = new FormData(e.currentTarget);
-          const name = String(data.get('name') || '').trim();
-          const email = String(data.get('email') || '').trim();
-          if (name.length < 2) {
-            setError('Please enter a name with at least two characters.');
-            return;
-          }
-          store.setCustomer({ name, email });
-          store.notify('Local demo profile saved.');
-          router.push('/account');
-        }}
-      >
-        <label className="field">
-          Your name
-          <input
-            name="name"
-            required
-            minLength={2}
-            maxLength={80}
-            autoComplete="name"
-            placeholder="Alex Morgan"
-          />
-        </label>
-        <label className="field">
-          Email address
-          <input
-            name="email"
-            type="email"
-            required
-            maxLength={120}
-            autoComplete="email"
-            placeholder="alex@example.com"
-          />
-        </label>
-        {error && (
-          <p role="alert" className="field-error">
-            {error}
-          </p>
-        )}
-        <button className="button full" type="submit">
-          {register ? 'Create demo profile' : 'Continue with demo profile'}
-          <ArrowRight size={17} />
-        </button>
+      <p className="small-note">{register ? 'Create your ZEUS customer account.' : 'Sign in securely to your ZEUS account.'}</p>
+      <form onSubmit={async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const data = new FormData(form);
+        const email = String(data.get('email') || '').trim();
+        const password = String(data.get('password') || '');
+        setBusy(true); setError('');
+        try {
+          if (register) await auth.register({ name: String(data.get('name') || '').trim(), email, password });
+          else await auth.login({ email, password });
+          form.reset(); store.notify(register ? 'Account created.' : 'Welcome back.'); router.replace('/account');
+        } catch (err) { setError((err as Error).message); }
+        finally { setBusy(false); }
+      }}>
+        {register && <label className="field">Your name<input name="name" required maxLength={80} autoComplete="name" placeholder="Your name" /></label>}
+        <label className="field">Email address<input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="you@example.com" /></label>
+        <label className="field">Password<input name="password" type="password" required minLength={register ? 10 : 1} maxLength={128} autoComplete={register ? 'new-password' : 'current-password'} /></label>
+        {register && <p className="small-note">Use 10–128 characters. Password recovery is not available yet.</p>}
+        {error && <p role="alert" className="field-error">{error}</p>}
+        <button className="button full" type="submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}<ArrowRight size={17} /></button>
       </form>
-      <button className="text-button" onClick={() => setRegister(!register)}>
-        {register ? 'Already exploring? Sign in' : 'New here? Create a demo profile'}
-      </button>
+      <button className="text-button" disabled={busy} onClick={() => { setRegister(!register); setError(''); }}>{register ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>
     </div>
   );
 }
 export function AccountSettings() {
   const store = useStore();
+  const auth = useAuth();
+  const router = useRouter();
   const [error, setError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (auth.loading) return <div className="page narrow-page"><PageHeading title="Account settings" back /><p role="status">Checking your session…</p></div>;
+  if (!auth.customer) return <div className="page narrow-page"><PageHeading title="Account settings" back />{auth.error && <p role="alert">{auth.error}</p>}<Empty title="Sign in to manage your account." description="Your session may have expired. Please sign in again." href="/signin" action="Sign in" /></div>;
   return (
     <div className="page narrow-page">
       <PageHeading title="Account settings" back />
-      <DemoNote />
-      <form
-        key={store.ready ? 'loaded' : 'loading'}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const data = new FormData(e.currentTarget);
-          const name = String(data.get('name') || '').trim();
-          if (name.length < 2) {
-            setError('Please enter at least two characters for your name.');
-            return;
-          }
-          store.setCustomer({ name, email: String(data.get('email') || '').trim() });
-          setError('');
-          store.notify('Profile saved on this device.');
-        }}
-      >
-        <label className="field">
-          Display name
-          <input
-            name="name"
-            defaultValue={store.customer?.name}
-            minLength={2}
-            maxLength={80}
-            required
-            autoComplete="name"
-          />
-        </label>
-        <label className="field">
-          Email address
-          <input
-            name="email"
-            type="email"
-            defaultValue={store.customer?.email}
-            maxLength={120}
-            required
-            autoComplete="email"
-          />
-        </label>
-        <label className="checkbox-field">
-          <input
-            type="checkbox"
-            checked={store.newsletter}
-            onChange={(e) => store.setNewsletter(e.target.checked)}
-          />
-          <span>
-            Interested in collection updates
-            <small>Local preference only. This demo sends no email.</small>
-          </span>
-        </label>
-        {error && (
-          <p className="field-error" role="alert">
-            {error}
-          </p>
-        )}
-        <button className="button full" type="submit">
-          Save preferences
-        </button>
+      <form key={auth.customer.name} onSubmit={async (e) => {
+        e.preventDefault();
+        const name = String(new FormData(e.currentTarget).get('name') || '').trim();
+        setBusy(true); setError('');
+        try { await auth.updateName(name); store.notify('Profile updated.'); }
+        catch (err) { setError((err as Error).message); }
+        finally { setBusy(false); }
+      }}>
+        <label className="field">Display name<input name="name" defaultValue={auth.customer.name} maxLength={80} required autoComplete="name" /></label>
+        <label className="field">Email address<input type="email" value={auth.customer.email} readOnly autoComplete="email" /></label>
+        <p className="small-note">Email changes and verification are not available yet.</p>
+        <label className="checkbox-field"><input type="checkbox" checked={store.newsletter} onChange={(e) => store.setNewsletter(e.target.checked)} /><span>Interested in collection updates<small>Browser-local preference only. No email is sent.</small></span></label>
+        {error && <p className="field-error" role="alert">{error}</p>}
+        <button className="button full" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
       </form>
-      <Link href="/welcome" className="text-link">
-        Replay welcome experience <ArrowRight size={15} />
-      </Link>
+      <section className="support-form">
+        <h2>Change password</h2>
+        <p className="small-note">Changing your password signs you out on every device.</p>
+        <form onSubmit={async (e) => {
+          e.preventDefault(); const form = e.currentTarget; const data = new FormData(form);
+          const current = String(data.get('currentPassword') || ''); const next = String(data.get('newPassword') || '');
+          if (next !== data.get('confirmPassword')) { setPasswordError('The new passwords do not match.'); return; }
+          setBusy(true); setPasswordError('');
+          try { await auth.changePassword(current, next); form.reset(); store.notify('Password changed. Please sign in again.'); router.replace('/signin'); }
+          catch (err) { setPasswordError((err as Error).message); }
+          finally { setBusy(false); }
+        }}>
+          <label className="field">Current password<input name="currentPassword" type="password" required maxLength={128} autoComplete="current-password" /></label>
+          <label className="field">New password<input name="newPassword" type="password" required minLength={10} maxLength={128} autoComplete="new-password" /></label>
+          <label className="field">Confirm new password<input name="confirmPassword" type="password" required minLength={10} maxLength={128} autoComplete="new-password" /></label>
+          {passwordError && <p className="field-error" role="alert">{passwordError}</p>}
+          <button className="button full" type="submit" disabled={busy}>Change password</button>
+        </form>
+      </section>
+      <Link href="/welcome" className="text-link">Replay welcome experience <ArrowRight size={15} /></Link>
     </div>
   );
 }
@@ -312,11 +271,11 @@ export function Help() {
         },
         {
           q: 'Where is my data saved?',
-          a: 'Your cart, profile, addresses and preferences are saved in localStorage on this device. Clearing browser data resets them.',
+          a: 'Your account and secure sessions are stored on the server. Your cart, wishlist, addresses and reminder preferences stay in this browser.',
         },
         {
           q: 'How do I choose my size?',
-          a: 'Select an available size on the product page. Footwear uses UK sizes. Greyed-out sizes are unavailable in the mock inventory.',
+          a: 'Select an available size on the product page. Footwear uses UK sizes. Greyed-out sizes are unavailable in the current catalogue.',
         },
       ].map((f) => (
         <details key={f.q}>
@@ -394,7 +353,9 @@ export function About() {
   );
 }
 export function Orders({ detail = false }: { detail?: boolean }) {
-  const product = catalogue.get('legacy-jersey')!;
+  const catalogue = useCatalogue();
+  const product = catalogue.get('legacy-jersey');
+  if (!product) return <div className="page"><PageHeading title="My Orders" back /><CatalogueStatus /><p className="small-note">Orders are not implemented yet.</p></div>;
   return (
     <div className="page narrow-page">
       <PageHeading title={detail ? 'Order details' : 'My Orders'} back />

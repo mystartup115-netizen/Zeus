@@ -4,8 +4,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, Bell, Check, ChevronRight, Search, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { brand } from '@/config/brand';
-import { categories, drops } from '@/data/catalogue';
-import { catalogue } from '@/lib/catalogue-service';
+import { drops } from '@/data/catalogue';
+import { useCatalogue, useProductSearch, CatalogueStatus } from '@/store/catalogue';
 import { useStore } from '@/store/store';
 import { HomeHeader } from '@/components/layout/shell';
 import { Empty, PageHeading, Photo, Pills, Wordmark } from '@/components/ui/primitives';
@@ -13,6 +13,8 @@ import { ProductGrid } from '@/components/product/product-card';
 import { CollectionBanner } from '@/components/product/collection-banner';
 
 export function Home() {
+  const catalogue = useCatalogue();
+  const categories = catalogue.categories;
   const [welcome, setWelcome] = useState(false);
   useEffect(() => {
     try {
@@ -64,10 +66,10 @@ export function Home() {
         </aside>
       </div>
       <div className="category-shortcuts">
-        {categories.map((category, index) => (
+        {categories.map((category) => (
           <Link href={`/shop${category === 'All' ? '' : `?category=${category}`}`} key={category}>
             <div>
-              <Photo src={products[[2, 0, 1, 2, 3][index]].image} alt="" />
+              <Photo src={(category === 'All' ? products.find((p) => p.category === 'Jackets') : products.find((p) => p.category === category))?.image || '/images/fallback.svg'} alt="" />
             </div>
             <span>{category}</span>
           </Link>
@@ -80,6 +82,7 @@ export function Home() {
             View All <ArrowRight size={14} />
           </Link>
         </div>
+        <CatalogueStatus />
         <ProductGrid products={products.slice(0, 3)} compact />
       </section>
       <section className="home-collection">
@@ -89,7 +92,7 @@ export function Home() {
             Collections <ArrowRight size={14} />
           </Link>
         </div>
-        <CollectionBanner collection={catalogue.collections()[2]} />
+        {catalogue.collections().find((c) => c.id === 'urban') && <CollectionBanner collection={catalogue.collections().find((c) => c.id === 'urban')!} />}
       </section>
       <p className="brand-footnote">{brand.subtitle}</p>
     </div>
@@ -183,22 +186,29 @@ const banners = [
   },
 ];
 export function Shop({ search = false }: { search?: boolean }) {
+  const catalogue = useCatalogue();
+  const categories = catalogue.categories;
   const params = useSearchParams();
   const router = useRouter();
   const category = params.get('category') || 'All';
   const collection = params.get('collection') || '';
   const query = params.get('q') || '';
+  const page = Math.max(1, Number(params.get('page')) || 1);
+  const limit = Math.min(50, Math.max(1, Number(params.get('limit')) || 12));
   const [input, setInput] = useState(query);
   useEffect(() => setInput(query), [query]);
   const change = (key: string, value: string) => {
     const next = new URLSearchParams(params.toString());
     value ? next.set(key, value) : next.delete(key);
     if (key === 'category') next.delete('collection');
+    if (key !== 'page') next.delete('page');
     router.replace(`${search ? '/search' : '/shop'}?${next}`, { scroll: false });
   };
-  const filtered = catalogue.list({ query, category, collection });
   const showProducts =
     search || !!query || category !== 'All' || !!collection || params.get('view') === 'products';
+  const results = useProductSearch({ query, category, collection, page, limit }, showProducts);
+  const filtered = results.data?.items || [];
+  const pagination = results.data?.pagination;
   const collectionInfo = catalogue.collections().find((c) => c.id === collection);
   return (
     <div className="page shop-page">
@@ -242,14 +252,14 @@ export function Shop({ search = false }: { search?: boolean }) {
         <>
           <div className="results-heading">
             <p>
-              {filtered.length} {filtered.length === 1 ? 'piece' : 'pieces'}
+              {pagination?.total ?? 0} {pagination?.total === 1 ? 'piece' : 'pieces'}
               {query && <> for “{query}”</>}
             </p>
             <button className="text-button" onClick={() => router.push('/shop')}>
               Reset filters
             </button>
           </div>
-          {filtered.length ? (
+          {results.loading ? <p role="status">Loading products…</p> : results.error ? <div role="alert"><p>{results.error}</p><button className="button outline" onClick={results.retry}>Try again</button></div> : filtered.length ? (
             <ProductGrid products={filtered} />
           ) : (
             <Empty
@@ -265,6 +275,11 @@ export function Shop({ search = false }: { search?: boolean }) {
               action={category === 'Fragrance' ? 'Explore upcoming drops' : 'Browse all categories'}
             />
           )}
+          {!results.loading && pagination && pagination.totalPages > 1 && <nav className="section-heading" aria-label="Product pages">
+            <button className="button outline" disabled={page <= 1} onClick={() => change('page', String(page - 1))}>Previous</button>
+            <span>Page {page} of {pagination.totalPages}</span>
+            <button className="button outline" disabled={page >= pagination.totalPages} onClick={() => change('page', String(page + 1))}>Next</button>
+          </nav>}
         </>
       ) : (
         <div className="category-banners">
@@ -289,6 +304,7 @@ export function Shop({ search = false }: { search?: boolean }) {
   );
 }
 export function Originals({ collectionsPage = false }: { collectionsPage?: boolean }) {
+  const catalogue = useCatalogue();
   const [segment, setSegment] = useState('All');
   const collections = catalogue
     .collections()
@@ -312,6 +328,7 @@ export function Originals({ collectionsPage = false }: { collectionsPage?: boole
         onChange={setSegment}
       />
       <div className="collection-list">
+        <CatalogueStatus />
         {collections.map((collection) => (
           <CollectionBanner key={collection.id} collection={collection} />
         ))}
