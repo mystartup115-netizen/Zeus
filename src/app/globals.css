@@ -152,12 +152,12 @@ svg {
   display: inline-flex;
   align-items: baseline;
   white-space: nowrap;
-  font-family: Impact, 'Arial Narrow', Arial, Helvetica, sans-serif;
-  font-size: 34px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 30px;
   line-height: 1;
-  font-weight: 900;
+  font-weight: 800;
   font-style: normal;
-  letter-spacing: -1.4px;
+  letter-spacing: -1px;
 }
 .wordmark-solid {
   color: inherit;
@@ -165,8 +165,6 @@ svg {
 .wordmark-outline {
   margin-left: 1px;
   color: var(--accent);
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.35px var(--accent);
 }
 .logo-image {
   max-width: 120px;
@@ -183,7 +181,7 @@ svg {
   gap: 4px;
 }
 .home-header .wordmark {
-  font-size: 32px;
+  font-size: 28px;
 }
 .home-page {
   padding: 0 16px 24px;
@@ -499,8 +497,8 @@ svg {
   text-align: center;
 }
 .welcome-brand .wordmark {
-  font-size: clamp(44px, 12vw, 66px);
-  letter-spacing: -2px;
+  font-size: clamp(38px, 11vw, 58px);
+  letter-spacing: -1px;
 }
 .welcome-brand p {
   margin-top: 23px;
@@ -1305,7 +1303,7 @@ details p {
   position: relative;
 }
 .account-footer .wordmark {
-  font-size: 37px;
+  font-size: 30px;
 }
 .account-footer p {
   font-size: 11px;
@@ -1929,7 +1927,7 @@ body:has(.app-main.focused) .toast {
     height: 80px;
   }
   .home-header .wordmark {
-    font-size: 38px;
+    font-size: 32px;
   }
   .hero {
     height: 480px;
@@ -2096,7 +2094,7 @@ body:has(.app-main.focused) .toast {
     font-size: 11px;
   }
   .welcome-brand .wordmark {
-    font-size: 80px;
+    font-size: 66px;
   }
   .welcome-brand p {
     font-size: 11px;
@@ -2128,7 +2126,7 @@ body:has(.app-main.focused) .toast {
     border-bottom: 1px solid var(--line);
   }
   .desktop-header .wordmark {
-    font-size: 39px;
+    font-size: 32px;
   }
   .desktop-nav {
     display: flex;
@@ -2501,7 +2499,7 @@ body:has(.app-main.focused) .toast {
     text-align: left;
   }
   .welcome-brand .wordmark {
-    font-size: 90px;
+    font-size: 72px;
   }
   .welcome-brand p {
     font-size: 10px;
