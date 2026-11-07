@@ -135,7 +135,7 @@ export function SignIn() {
     <div className="page narrow-page auth-page">
       <PageHeading title={register ? 'Join the movement.' : 'Welcome back.'} back />
       <Wordmark />
-      <p className="small-note">{register ? 'Create your ZEUS customer account.' : 'Sign in securely to your ZEUS account.'}</p>
+      <p className="small-note">{register ? `Create your ${brand.name} customer account.` : `Sign in securely to your ${brand.name} account.`}</p>
       <form onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;

@@ -9,7 +9,14 @@ export function Wordmark({ className = '' }: { className?: string }) {
   return brand.logo ? (
     <img src={brand.logo} alt={brand.name} className={`logo-image ${className}`} />
   ) : (
-    <span className={`wordmark ${className}`}>{brand.name}</span>
+    <span className={`wordmark ${className}`} role="img" aria-label={brand.name}>
+      {brand.name === 'CLUBSIDE' ? (
+        <>
+          <span className="wordmark-solid" aria-hidden="true">CLUB</span>
+          <span className="wordmark-outline" aria-hidden="true">SIDE</span>
+        </>
+      ) : brand.name}
+    </span>
   );
 }
 export function Photo({
