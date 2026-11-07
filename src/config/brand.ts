@@ -1,5 +1,5 @@
 export const brand = {
-  name: 'Zeus',
+  name: 'CLUBSIDE',
   logo: null as string | null,
   tagline: 'Built for what’s next.',
   subtitle: 'SPORTSWEAR / STREETWEAR / LIFESTYLE',
