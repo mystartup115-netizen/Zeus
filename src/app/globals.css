@@ -152,19 +152,27 @@ svg {
   display: inline-flex;
   align-items: baseline;
   white-space: nowrap;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Impact, 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
   font-size: 30px;
   line-height: 1;
-  font-weight: 800;
+  font-weight: 900;
   font-style: normal;
-  letter-spacing: -1px;
+  letter-spacing: -0.9px;
 }
 .wordmark-solid {
-  color: inherit;
+  color: #080808;
 }
 .wordmark-outline {
   margin-left: 1px;
-  color: var(--accent);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.1px #ff5900;
+}
+.welcome-brand .wordmark-outline {
+  -webkit-text-stroke-color: #fff;
+}
+.welcome-brand .wordmark-solid {
+  color: #080808;
 }
 .logo-image {
   max-width: 120px;
