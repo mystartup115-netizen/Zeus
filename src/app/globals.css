@@ -6,7 +6,9 @@
   --line: #eeeeec;
   --soft: #f4f4f2;
   --radius: 12px;
-  --red: #e94c51;
+  --accent: #ff5a0a;
+  --accent-hover: #e84b00;
+  --red: var(--accent);
 }
 * {
   box-sizing: border-box;
@@ -147,14 +149,24 @@ svg {
   height: 32px;
 }
 .wordmark {
-  display: inline-block;
-  font-family: Arial, Helvetica, sans-serif;
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  font-family: Impact, 'Arial Narrow', Arial, Helvetica, sans-serif;
   font-size: 34px;
   line-height: 1;
   font-weight: 900;
-  font-style: italic;
-  letter-spacing: -2.4px;
-  transform: skew(-5deg);
+  font-style: normal;
+  letter-spacing: -1.4px;
+}
+.wordmark-solid {
+  color: inherit;
+}
+.wordmark-outline {
+  margin-left: 1px;
+  color: var(--accent);
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.35px var(--accent);
 }
 .logo-image {
   max-width: 120px;
@@ -203,7 +215,7 @@ svg {
   min-height: 44px;
 }
 .bottom-nav a.active {
-  color: #111212;
+  color: var(--accent);
   font-weight: 600;
 }
 .nav-icon {
@@ -233,10 +245,10 @@ svg {
   gap: 10px;
   min-height: 46px;
   padding: 12px 21px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--accent);
   border-radius: 12px;
   color: #fff;
-  background: var(--ink);
+  background: var(--accent);
   font-size: 13px;
   font-weight: 500;
   transition:
@@ -245,7 +257,7 @@ svg {
   text-align: center;
 }
 .button:hover {
-  background: #303331;
+  background: var(--accent-hover);
 }
 .button:active {
   transform: scale(0.985);
@@ -261,7 +273,7 @@ svg {
 }
 .button.outline {
   background: transparent;
-  color: var(--ink);
+  color: var(--accent);
 }
 .button.outline:hover {
   background: var(--soft);
@@ -334,6 +346,13 @@ svg {
   min-height: 39px;
   font-size: 12px;
   padding: 9px 16px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.hero-copy .button:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 .hero-edition {
   display: none;
@@ -480,8 +499,8 @@ svg {
   text-align: center;
 }
 .welcome-brand .wordmark {
-  font-size: 76px;
-  letter-spacing: -5px;
+  font-size: clamp(44px, 12vw, 66px);
+  letter-spacing: -2px;
 }
 .welcome-brand p {
   margin-top: 23px;
@@ -520,7 +539,7 @@ svg {
 .progress-track span {
   display: block;
   height: 100%;
-  background: white;
+  background: var(--accent);
   animation: progress 4.5s linear forwards;
 }
 body:has(.welcome) .bottom-nav,
@@ -579,7 +598,7 @@ body:has(.welcome) .desktop-header {
   white-space: nowrap;
 }
 .pills button.active {
-  background: #111212;
+  background: var(--accent);
   color: #fff;
   box-shadow: 0 3px 5px #00000016;
 }
@@ -875,7 +894,7 @@ body:has(.welcome) .desktop-header {
   left: 6px;
 }
 .gallery-dots button.active::after {
-  background: #1f211e;
+  background: var(--accent);
 }
 .product-information {
   padding: 23px 20px 32px;
@@ -2077,7 +2096,7 @@ body:has(.app-main.focused) .toast {
     font-size: 11px;
   }
   .welcome-brand .wordmark {
-    font-size: 110px;
+    font-size: 80px;
   }
   .welcome-brand p {
     font-size: 11px;
@@ -2128,7 +2147,7 @@ body:has(.app-main.focused) .toast {
     position: relative;
   }
   .desktop-nav a.active {
-    color: #111;
+    color: var(--accent);
   }
   .desktop-nav a.active::after {
     content: '';
@@ -2137,7 +2156,7 @@ body:has(.app-main.focused) .toast {
     left: 0;
     right: 0;
     height: 2px;
-    background: #111;
+    background: var(--accent);
   }
   .desktop-nav .nav-icon svg {
     width: 17px;
@@ -2482,7 +2501,7 @@ body:has(.app-main.focused) .toast {
     text-align: left;
   }
   .welcome-brand .wordmark {
-    font-size: 125px;
+    font-size: 90px;
   }
   .welcome-brand p {
     font-size: 10px;
