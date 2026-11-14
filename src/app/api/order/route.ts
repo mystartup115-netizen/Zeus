@@ -180,7 +180,7 @@ export async function POST(req: Request) {
     const validUpi = /^[\w.\-]{2,}@[\w.\-]{2,}$/.test(upiId);
     const payee = (process.env.UPI_PAYEE_NAME || 'CLUBSIDE').trim();
     const upiUrl = validUpi
-      ? `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&am=${sums.total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderNo)}`
+      ? `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payee)}&cu=INR`
       : null;
 
     return NextResponse.json({
