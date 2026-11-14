@@ -10,14 +10,9 @@ import { AddressManager } from './addresses';
 import { CartLine, OrderTotals } from '@/components/cart/cart-components';
 import { Empty, PageHeading } from '@/components/ui/primitives';
 
-interface BillLine {
-  label: string;
-  amount: number;
-}
 interface PlacedOrder {
   orderNo: string;
   amount: number;
-  bill: { lines: BillLine[]; discount: number; shipping: number; total: number };
   upiId: string | null;
   upiUrl: string | null;
   phone: string;
@@ -25,25 +20,53 @@ interface PlacedOrder {
 type Device = 'android' | 'ios' | 'desktop';
 type AppChoice = 'gpay' | 'phonepe' | 'paytm';
 
-function CopyButton({ text, label }: { text: string; label: string }) {
+const css = `
+.cs-wrap{max-width:1020px;margin:0 auto;display:grid;gap:22px}
+.cs-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cs-brand{font-size:.82rem;letter-spacing:.34em;font-weight:700;text-transform:uppercase}
+.cs-status{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.cs-grid{display:grid;gap:20px}
+@media(min-width:900px){.cs-grid{grid-template-columns:1.1fr .9fr;align-items:stretch}}
+.cs-card{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:22px;padding:28px;background:color-mix(in srgb,currentColor 4%,transparent);display:grid;gap:22px;align-content:start}
+.cs-eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;opacity:.65;margin-bottom:6px}
+.cs-amount{font-size:clamp(2.6rem,7vw,3.6rem);font-weight:700;line-height:1;letter-spacing:-.025em}
+.cs-fields{display:grid;gap:10px}
+.cs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:14px;padding:11px 14px}
+.cs-label{display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:3px}
+.cs-value{font-weight:600;word-break:break-all;font-size:.98rem}
+.cs-copy{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:inherit;cursor:pointer;transition:background .15s}
+.cs-copy:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
+.cs-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:cs}
+.cs-steps li{display:flex;gap:12px;align-items:flex-start;line-height:1.45;font-size:.95rem}
+.cs-steps li::before{counter-increment:cs;content:counter(cs);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;border:1px solid color-mix(in srgb,currentColor 30%,transparent)}
+.cs-note{font-size:.82rem;opacity:.7;line-height:1.5;margin:0}
+.cs-actions{display:grid;gap:10px}
+.cs-qr-card{justify-items:center;text-align:center;align-content:center}
+.cs-qr{background:#fff;border-radius:18px;padding:14px;line-height:0}
+.cs-qr img{display:block;width:220px;height:220px}
+.cs-qr-title{font-size:1.05rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.cs-link{font-size:.85rem;opacity:.75;text-decoration:underline;justify-self:start}
+`;
+
+function CopyIcon({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
       type="button"
-      className="button outline"
+      className="cs-copy"
       aria-label={label}
+      title={label}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
           setDone(true);
-          setTimeout(() => setDone(false), 2000);
+          setTimeout(() => setDone(false), 1800);
         } catch {
           setDone(false);
         }
       }}
     >
-      {done ? <Check size={15} /> : <Copy size={15} />}
-      {done ? 'Copied' : 'Copy'}
+      {done ? <Check size={16} /> : <Copy size={16} />}
     </button>
   );
 }
@@ -70,7 +93,7 @@ export function Checkout() {
   useEffect(() => {
     let cancelled = false;
     if (placed?.upiUrl && device === 'desktop') {
-      toDataURL(placed.upiUrl, { width: 240, margin: 1 })
+      toDataURL(placed.upiUrl, { width: 440, margin: 1 })
         .then((url) => {
           if (!cancelled) setQr(url);
         })
@@ -131,7 +154,6 @@ export function Checkout() {
       setPlaced({
         orderNo: data.orderNo,
         amount: data.amount,
-        bill: data.bill,
         upiId: data.upiId ?? null,
         upiUrl: data.upiUrl ?? null,
         phone: addr.phone,
@@ -159,99 +181,105 @@ export function Checkout() {
   };
 
   if (placed) {
+    const onDesktop = device === 'desktop';
     return (
       <div className="page checkout-page">
-        <PageHeading title="Your bill" />
+        <style>{css}</style>
+        <div className="cs-wrap">
+          <div className="cs-top">
+            <span className="cs-brand">Clubside</span>
+            <span className="cs-status">
+              <Check size={14} /> Order placed
+            </span>
+          </div>
 
-        <section className="checkout-section">
-          <dl className="totals">
-            {placed.bill.lines.map((l) => (
-              <div key={l.label}>
-                <dt>{l.label}</dt>
-                <dd>{money(l.amount)}</dd>
-              </div>
-            ))}
-            {placed.bill.discount > 0 && (
+          <div className="cs-grid">
+            <section className="cs-card">
               <div>
-                <dt>Discount (ZEUS10)</dt>
-                <dd>−{money(placed.bill.discount)}</dd>
+                <p className="cs-eyebrow">Amount to pay</p>
+                <p className="cs-amount">{money(placed.amount)}</p>
               </div>
-            )}
-            <div>
-              <dt>Shipping</dt>
-              <dd>{placed.bill.shipping ? money(placed.bill.shipping) : 'Free'}</dd>
-            </div>
-            <div className="total">
-              <dt>Total to pay</dt>
-              <dd>{money(placed.bill.total)}</dd>
-            </div>
-          </dl>
-          <CopyButton text={String(placed.amount)} label="Copy amount" />
-          <p>
-            Order number: <strong>{placed.orderNo}</strong>
-          </p>
-          <CopyButton text={placed.orderNo} label="Copy order number" />
-          {placed.upiId && (
-            <>
-              <p>
-                UPI ID: <strong>{placed.upiId}</strong>
+
+              {!onDesktop && placed.upiUrl && (
+                <div className="cs-actions">
+                  {device === 'ios' ? (
+                    <>
+                      <button className="button full" onClick={() => openApp('gpay')}>
+                        Pay with Google Pay
+                      </button>
+                      <button className="button outline full" onClick={() => openApp('phonepe')}>
+                        Pay with PhonePe
+                      </button>
+                      <button className="button outline full" onClick={() => openApp('paytm')}>
+                        Pay with Paytm
+                      </button>
+                    </>
+                  ) : (
+                    <button className="button full" onClick={() => openApp()}>
+                      Pay now
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <div className="cs-fields">
+                <div className="cs-row">
+                  <div>
+                    <span className="cs-label">Order number</span>
+                    <span className="cs-value">{placed.orderNo}</span>
+                  </div>
+                  <CopyIcon text={placed.orderNo} label="Copy order number" />
+                </div>
+                {placed.upiId && (
+                  <div className="cs-row">
+                    <div>
+                      <span className="cs-label">UPI ID</span>
+                      <span className="cs-value">{placed.upiId}</span>
+                    </div>
+                    <CopyIcon text={placed.upiId} label="Copy UPI ID" />
+                  </div>
+                )}
+              </div>
+
+              <ol className="cs-steps">
+                <li>
+                  {onDesktop
+                    ? 'Open any UPI app on your phone and scan the QR code.'
+                    : 'Tap Pay now and choose your UPI app.'}
+                </li>
+                <li>
+                  Check the amount and pay with your UPI PIN. If your app has a note field, add your
+                  order number.
+                </li>
+                <li>
+                  We will message you on {placed.phone} as soon as your payment arrives.
+                </li>
+              </ol>
+
+              <p className="cs-note">
+                App showing an error? Copy the UPI ID above and pay to it manually.
               </p>
-              <CopyButton text={placed.upiId} label="Copy UPI ID" />
-            </>
-          )}
-        </section>
+              {!placed.upiUrl && (
+                <p className="cs-note">
+                  We will contact you on {placed.phone} with payment details for this order.
+                </p>
+              )}
+              <Link href="/" className="cs-link">
+                Continue exploring
+              </Link>
+            </section>
 
-        <section className="checkout-section">
-          <h2>How to pay</h2>
-          <ol style={{ paddingLeft: '1.2rem', display: 'grid', gap: '0.4rem' }}>
-            <li>
-              {device === 'desktop'
-                ? 'Scan the QR code below with any UPI app on your phone.'
-                : 'Tap Pay now and choose your UPI app (GPay, PhonePe, Paytm and others).'}
-            </li>
-            <li>Check the amount on your UPI screen, then pay with your UPI PIN.</li>
-            <li>
-              We will message you on {placed.phone} once your payment arrives. Keep your order number.
-            </li>
-          </ol>
-          <p className="small-note">
-            If your UPI app shows an error, copy the UPI ID above and pay to it manually.
-          </p>
-        </section>
-
-        {placed.upiUrl ? (
-          device === 'desktop' ? (
-            qr && (
-              <section className="checkout-section">
-                <img src={qr} alt="UPI QR code to pay" width={240} height={240} />
-              </section>
-            )
-          ) : device === 'ios' ? (
-            <div style={{ display: 'grid', gap: '0.6rem' }}>
-              <button className="button full" onClick={() => openApp('gpay')}>
-                Pay with Google Pay
-              </button>
-              <button className="button outline full" onClick={() => openApp('phonepe')}>
-                Pay with PhonePe
-              </button>
-              <button className="button outline full" onClick={() => openApp('paytm')}>
-                Pay with Paytm
-              </button>
-            </div>
-          ) : (
-            <button className="button full" onClick={() => openApp()}>
-              Pay now
-            </button>
-          )
-        ) : (
-          <p className="small-note">
-            We will contact you on {placed.phone} with payment details for this order.
-          </p>
-        )}
-
-        <Link href="/" className="button outline full">
-          Continue exploring
-        </Link>
+            {onDesktop && placed.upiUrl && (
+              <aside className="cs-card cs-qr-card">
+                <span className="cs-qr-title">Clubside</span>
+                <div className="cs-qr">
+                  {qr ? <img src={qr} alt="UPI QR code to pay" /> : <div style={{ width: 220, height: 220 }} />}
+                </div>
+                <p className="cs-note">Scan with any UPI app</p>
+              </aside>
+            )}
+          </div>
+        </div>
       </div>
     );
   }
@@ -289,7 +317,7 @@ export function Checkout() {
                 <span>03</span> Payment
               </h2>
               <p className="small-note">
-                Pay by UPI. You will see your bill on the next screen and pay with one tap.
+                Pay by UPI. You will see the amount and payment options on the next screen.
               </p>
             </section>
             <input
