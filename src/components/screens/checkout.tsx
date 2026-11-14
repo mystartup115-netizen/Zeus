@@ -248,8 +248,8 @@ export function Checkout() {
                     : 'Tap Pay now and choose your UPI app.'}
                 </li>
                 <li>
-                  Check the amount and pay with your UPI PIN. If your app has a note field, add your
-                  order number.
+                  Enter the amount {money(placed.amount)}, paste your order number in the note, then
+                  pay with your UPI PIN.
                 </li>
                 <li>
                   We will message you on {placed.phone} as soon as your payment arrives.
