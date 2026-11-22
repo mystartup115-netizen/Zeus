@@ -14,7 +14,8 @@ export function totals(cart: CartItem[], coupon = '', products: Product[]) {
   );
   const discount =
     coupon === 'ZEUS10' && subtotal >= 5000 ? Math.min(1500, Math.round(subtotal * 0.1)) : 0;
-    const shipping = 0;
+  // Prices already include all taxes and shipping.
+  const shipping = 0;
   return { subtotal, discount, shipping, total: subtotal - discount + shipping };
 }
 export function validateCoupon(code: string, subtotal: number): string | null {
