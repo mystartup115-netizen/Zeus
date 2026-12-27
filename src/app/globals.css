@@ -2529,3 +2529,72 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
   }
 }
 
+/* CLUBSIDE account welcome header */
+@media (max-width: 767px) {
+  .profile-header {
+    background: #080808;
+    color: #ffffff;
+  }
+
+  .profile-header h1 {
+    color: #ffffff;
+  }
+
+  .profile-header p {
+    color: #cccccc;
+  }
+
+  .profile-header span {
+    color: #a7a7a7;
+  }
+
+  .profile-header .avatar {
+    color: #ffffff;
+    border-color: #aaaaaa;
+  }
+
+  .profile-header .icon-button {
+    color: #ffffff;
+  }
+}
+
+/* CLUBSIDE dark mountain footer */
+@media (max-width: 767px) {
+  .account-footer {
+    background: #080808;
+    color: #ffffff;
+  }
+
+  .account-footer .wordmark {
+    position: relative;
+    z-index: 2;
+  }
+
+  .account-footer .wordmark-solid {
+    color: #ffffff;
+  }
+
+  .account-footer .wordmark-outline {
+    -webkit-text-stroke-color: #ffffff;
+  }
+
+  .account-footer p {
+    color: #ffffff;
+    position: relative;
+    z-index: 2;
+  }
+
+  .mountains {
+    opacity: 1;
+  }
+
+  .mountains::before {
+    background: #303030;
+  }
+
+  .mountains::after {
+    background: #191919;
+    opacity: 1;
+  }
+}
+
