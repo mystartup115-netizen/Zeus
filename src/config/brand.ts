@@ -1,6 +1,6 @@
 export const brand = {
   name: 'CLUBSIDE',
-  logo: null as string | null,
+  logo: '/images/clubside-logo-white.png',
   tagline: 'Built for what’s next.',
   subtitle: 'SPORTSWEAR / STREETWEAR / LIFESTYLE',
   hero: {
