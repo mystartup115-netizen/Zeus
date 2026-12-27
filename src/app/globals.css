@@ -2437,3 +2437,95 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
 /* areas that stay light (product photos) need dark text */
 .product-controls, .category-banner:not(.dark) { color: #111212; }
 .product-controls .icon-button:hover { background: #0000000f; }
+
+
+/* ===== CLUBSIDE MOBILE-FIRST NAVIGATION ===== */
+
+@media (max-width: 767px) {
+
+  :root {
+    --bg: #ffffff;
+    --surface: #f5f5f5;
+    --ink: #111111;
+    --muted: #777777;
+    --line: #e8e8e8;
+    --soft: #f5f5f5;
+    --accent: #ff6a00;
+  }
+
+  body {
+    background: #ffffff;
+    color: #111111;
+  }
+
+  /* Floating top navbar */
+  .home-header {
+    height: 68px;
+    padding: 0 18px;
+    margin: 12px 0 24px;
+    background: #080808;
+    color: #ffffff;
+    border-radius: 28px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+  }
+
+  .home-header .logo-image {
+    height: 36px;
+    width: auto;
+  }
+
+  .home-header .wordmark-solid {
+    color: #ffffff;
+  }
+
+  .home-header .wordmark-outline {
+    -webkit-text-stroke-color: #ffffff;
+  }
+
+  .home-header .icon-button {
+    color: #ffffff;
+  }
+
+  /* Floating bottom navbar */
+  .bottom-nav {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+
+    width: auto;
+    padding: 12px 6px;
+
+    background: #080808;
+    border: none;
+    border-radius: 28px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+
+    z-index: 100;
+  }
+
+  .bottom-nav a {
+    color: #bdbdbd;
+    font-size: 11px;
+    gap: 7px;
+    min-height: 52px;
+  }
+
+  .bottom-nav a .nav-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .bottom-nav a.active {
+    color: #ff6a00;
+    font-weight: 600;
+  }
+
+  /* Keep content clear of floating navigation */
+  .app-main {
+    padding-bottom:
+      calc(112px + env(safe-area-inset-bottom));
+  }
+}
+
