@@ -2598,3 +2598,32 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
   }
 }
 
+/* Fix CLUBSIDE logo visibility in account footer */
+
+@media (max-width: 767px) {
+
+  .account-footer .mountains {
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .account-footer .wordmark {
+    position: relative;
+    z-index: 5;
+    color: #ffffff;
+  }
+
+  .account-footer .wordmark-solid {
+    color: #ffffff;
+  }
+
+  .account-footer .wordmark-outline {
+    -webkit-text-stroke-color: #ffffff;
+  }
+
+  .account-footer p {
+    position: relative;
+    z-index: 5;
+    color: #ffffff;
+  }
+}
