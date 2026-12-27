@@ -20,7 +20,9 @@ export function Home() {
     <div className="home-page page">
       <HomeHeader />
       <div className="home-editorial">
-        <section className="hero">
+        <HeroCarousel />
+        
+        <section className="hero desktop-hero">
           <Photo
             src={brand.hero.image}
             alt="Model wearing the Legacy basketball jersey on an outdoor court"
