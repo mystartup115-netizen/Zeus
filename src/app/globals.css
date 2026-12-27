@@ -2627,3 +2627,43 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
     color: #ffffff;
   }
 }
+
+
+/* FIX: Keep CLUBSIDE logo above mountain layers */
+
+@media (max-width: 767px) {
+
+  .account-footer {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .account-footer .mountains {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Actual logo image */
+  .account-footer .logo-image,
+  .account-footer .wordmark {
+    position: relative;
+    z-index: 2;
+    display: block;
+  }
+
+  .account-footer .logo-image {
+    width: 160px;
+    height: auto;
+    max-height: 45px;
+    object-fit: contain;
+  }
+
+  .account-footer p {
+    position: relative;
+    z-index: 2;
+    color: #ffffff;
+  }
+}
+
