@@ -11,6 +11,7 @@ import { HomeHeader } from '@/components/layout/shell';
 import { Empty, PageHeading, Photo, Pills, Wordmark } from '@/components/ui/primitives';
 import { ProductGrid } from '@/components/product/product-card';
 import { CollectionBanner } from '@/components/product/collection-banner';
+import { HeroCarousel } from '@/components/product/hero-carousel';
 
 export function Home() {
   const catalogue = useCatalogue();
