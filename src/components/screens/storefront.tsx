@@ -14,7 +14,6 @@ import { CollectionBanner } from '@/components/product/collection-banner';
 
 export function Home() {
   const catalogue = useCatalogue();
-  const categories = catalogue.categories;
   const products = catalogue.list();
   return (
     <div className="home-page page">
@@ -51,15 +50,6 @@ export function Home() {
         </aside>
       </div>
       <div className="category-shortcuts">
-        {categories.map((category) => (
-          <Link href={`/shop${category === 'All' ? '' : `?category=${category}`}`} key={category}>
-            <div>
-              <Photo src={(category === 'All' ? products.find((p) => p.category === 'Jackets') : products.find((p) => p.category === category))?.image || '/images/fallback.svg'} alt="" />
-            </div>
-            <span>{category}</span>
-          </Link>
-        ))}
-      </div>
       <section className="featured-section">
         <div className="section-heading">
           <h2>Featured</h2>
