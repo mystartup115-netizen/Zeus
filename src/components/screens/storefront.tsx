@@ -49,7 +49,6 @@ export function Home() {
           </Link>
         </aside>
       </div>
-      <div className="category-shortcuts">
       <section className="featured-section">
         <div className="section-heading">
           <h2>Featured</h2>
