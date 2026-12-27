@@ -15,21 +15,6 @@ import { CollectionBanner } from '@/components/product/collection-banner';
 export function Home() {
   const catalogue = useCatalogue();
   const categories = catalogue.categories;
-  const [welcome, setWelcome] = useState(false);
-  useEffect(() => {
-    try {
-      if (!sessionStorage.getItem('zeus-welcomed')) setWelcome(true);
-    } catch {
-      /* Welcome remains available at /welcome. */
-    }
-  }, []);
-  const dismiss = () => {
-    try {
-      sessionStorage.setItem('zeus-welcomed', '1');
-    } catch {}
-    setWelcome(false);
-  };
-  if (welcome) return <Welcome onContinue={dismiss} />;
   const products = catalogue.list();
   return (
     <div className="home-page page">
