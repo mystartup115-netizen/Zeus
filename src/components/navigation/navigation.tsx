@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CalendarDays, Crown, House, ShoppingBag, Star, UserRound } from 'lucide-react';
-import { useStore } from '@/store/store';
 import { useAuth } from '@/store/auth';
 export const destinations = [
   { href: '/', label: 'Home', icon: House },
@@ -20,9 +19,7 @@ const mobileDestinations = [
 ];
 export function Navigation({ desktop = false }: { desktop?: boolean }) {
   const path = usePathname();
-  const { cart } = useStore();
   const { customer, loading } = useAuth();
-  const count = cart.reduce((n, i) => n + i.quantity, 0);
   return (
     <nav
       className={desktop ? 'desktop-nav' : 'bottom-nav'}
@@ -55,14 +52,9 @@ export function Navigation({ desktop = false }: { desktop?: boolean }) {
                 size={21}
                 strokeWidth={active ? 2.4 : 1.6}
                 fill={
-                  active && ['Home', 'Originals', 'Cart'].includes(label) ? 'currentColor' : 'none'
+                  active && ['Home', 'Originals', 'Member'].includes(label) ? 'currentColor' : 'none'
                 }
               />
-              {href === '/cart' && count > 0 && (
-                <span className="badge" aria-label={`${count} items`}>
-                  {count}
-                </span>
-              )}
             </span>
             <span>{label}</span>
           </Link>
