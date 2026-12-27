@@ -2846,3 +2846,41 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
     transition: none !important;
   }
 }
+
+
+/* ===== CLUBSIDE MOBILE HOMEPAGE SIZE UPGRADE ===== */
+
+@media (max-width: 767px) {
+
+  /* Make featured product cards bigger */
+  .featured-section .product-grid.compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
+  }
+
+  /* Product image proportions */
+  .featured-section .product-card-image {
+    aspect-ratio: 0.9;
+    border-radius: 10px;
+  }
+
+  /* Product names */
+  .featured-section .product-card h3 {
+    font-size: 12px;
+    line-height: 1.45;
+    margin-top: 10px;
+  }
+
+  /* Product prices */
+  .featured-section .product-card .price {
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  /* Slightly reduce promotional banner height */
+  .hero-carousel {
+    height: clamp(300px, 92vw, 360px);
+  }
+
+}
+
