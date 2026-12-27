@@ -1,13 +1,17 @@
 @import 'tailwindcss';
 
 :root {
-  --ink: #111212;
-  --muted: #686e64;
-  --line: #eeeeec;
-  --soft: #f4f4f2;
+  color-scheme: dark;
+  --bg: #080808;
+  --surface: #191919;
+  --ink: #ffffff;
+  --muted: #a7a7a7;
+  --line: #2a2a2a;
+  --soft: #191919;
   --radius: 12px;
-  --accent: #ff5a0a;
-  --accent-hover: #e84b00;
+  --accent: #ff6a00;
+  --accent-hover: #e65f00;
+  --blue: #2864ff;
   --red: var(--accent);
 }
 * {
@@ -168,15 +172,11 @@ svg {
   -webkit-text-fill-color: transparent;
   -webkit-text-stroke: 1.1px #ff5900;
 }
-.welcome-brand .wordmark-outline {
-  -webkit-text-stroke-color: #fff;
-}
-.welcome-brand .wordmark-solid {
-  color: #080808;
-}
 .logo-image {
-  max-width: 120px;
-  max-height: 40px;
+  width: auto;
+  height: 32px;
+  max-width: 160px;
+  object-fit: contain;
 }
 .home-header {
   height: 64px;
@@ -473,92 +473,6 @@ svg {
   font-size: 8px;
   letter-spacing: 1.5px;
   color: var(--muted);
-}
-.welcome {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: #26363f;
-  color: white;
-  height: 100dvh;
-  transition: opacity 0.25s;
-}
-.welcome.leaving {
-  opacity: 0;
-}
-.welcome > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% center;
-}
-.welcome-shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #13253433 5%, transparent 45%, #000a);
-}
-.welcome-brand {
-  position: absolute;
-  top: 11%;
-  left: 0;
-  right: 0;
-  text-align: center;
-}
-.welcome-brand .wordmark {
-  font-size: clamp(38px, 11vw, 58px);
-  letter-spacing: -1px;
-}
-.welcome-brand p {
-  margin-top: 23px;
-  font-size: 8px;
-  letter-spacing: 2px;
-}
-.welcome-bottom {
-  position: absolute;
-  bottom: calc(25px + env(safe-area-inset-bottom));
-  left: 0;
-  right: 0;
-  text-align: center;
-}
-.welcome-bottom p {
-  font-size: 17px;
-  line-height: 1.5;
-}
-.welcome-bottom button {
-  margin: 17px auto 26px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  padding: 10px 18px;
-  border: 1px solid #ffffff55;
-  border-radius: 30px;
-}
-.progress-track {
-  height: 3px;
-  width: 110px;
-  border-radius: 5px;
-  margin: auto;
-  background: #ffffff55;
-  overflow: hidden;
-}
-.progress-track span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  animation: progress 4.5s linear forwards;
-}
-body:has(.welcome) .bottom-nav,
-body:has(.welcome) .desktop-header {
-  display: none;
-}
-@keyframes progress {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
 }
 .search-box {
   display: flex;
@@ -2101,18 +2015,6 @@ body:has(.app-main.focused) .toast {
   .bottom-nav a {
     font-size: 11px;
   }
-  .welcome-brand .wordmark {
-    font-size: 66px;
-  }
-  .welcome-brand p {
-    font-size: 11px;
-  }
-  .welcome > img {
-    object-position: 50% 35%;
-  }
-  .welcome-bottom p {
-    font-size: 22px;
-  }
   .about-image {
     height: 470px;
   }
@@ -2489,42 +2391,6 @@ body:has(.app-main.focused) .toast {
   .about-copy {
     align-self: center;
   }
-  .welcome {
-    background: #1c282c;
-  }
-  .welcome > img {
-    width: 65%;
-    margin-left: auto;
-    object-position: center 42%;
-  }
-  .welcome-shade {
-    background: linear-gradient(90deg, #1c282c 25%, #1c282c88 50%, transparent);
-  }
-  .welcome-brand {
-    left: 8%;
-    right: auto;
-    top: 23%;
-    text-align: left;
-  }
-  .welcome-brand .wordmark {
-    font-size: 72px;
-  }
-  .welcome-brand p {
-    font-size: 10px;
-    letter-spacing: 2.4px;
-  }
-  .welcome-bottom {
-    left: 8%;
-    right: auto;
-    bottom: 17%;
-    text-align: left;
-  }
-  .welcome-bottom button {
-    margin-left: 0;
-  }
-  .progress-track {
-    margin-left: 0;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -2537,7 +2403,37 @@ body:has(.app-main.focused) .toast {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .progress-track span {
-    width: 100%;
-  }
 }
+
+/* ===== CLUBSIDE dark theme ===== */
+body, .account-page, .account-panel, .product-information { background: var(--bg); }
+.bottom-nav { background: var(--bg); border-color: var(--line); }
+.bottom-nav a { color: var(--muted); }
+.bottom-nav a.active { color: var(--accent); }
+.badge { border-color: var(--bg); }
+.wordmark-solid { color: var(--ink); }
+.wordmark-outline { -webkit-text-stroke-color: var(--accent); }
+.icon-button:hover { background: #ffffff14; }
+.search-box, .pills button, .segmented, .demo-note, .empty-icon, .order-tag,
+.storage-warning, .review-check, .modal, .profile-header, .membership-card,
+.skeleton-page > div { background: var(--surface); }
+.pills button.active, .segmented button.active, .size-options button.active {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.field input, .field textarea { background: var(--surface); }
+.field, .field-error + p, .cart-subheading, .remove-item, .account-row:hover,
+.about-copy > p:not(.eyebrow), .demo-note .eyebrow { color: var(--muted); }
+.field input, .field textarea, .size-options button, .quantity-control,
+.address-card, .payment-options label, .modal, .demo-note, .order-card { border-color: var(--line); }
+.address-card.selected, .payment-options label.selected { border-color: var(--accent); }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
+.account-footer { background: linear-gradient(var(--bg), var(--surface)); }
+.mountains::before { background: #222; }
+.mountains::after { background: #161616; }
+.drop-label, .account-row > small { background: var(--blue); color: #fff; }
+.toast { background: var(--surface); border: 1px solid var(--line); }
+.field-error { color: #ff7b7b; }
+.success-note { color: #7ed49a; }
+/* areas that stay light (product photos) need dark text */
+.product-controls, .category-banner:not(.dark) { color: #111212; }
+.product-controls .icon-button:hover { background: #0000000f; }
