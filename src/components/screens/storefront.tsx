@@ -24,6 +24,24 @@ const featuredProductIds = [
   'barcelona-home-half',
 ];
 
+  // MANUALLY SELECT THE 10 PRODUCTS SHOWN IN FIND YOUR UNIFORM
+const uniformProductIds = [
+  'mancity-home-half',
+  'liverpool-home-half',
+  'arsenal-home-half',
+  'bayern-home-half',
+  'acmilan-home-half',
+  'manunited-home-half',
+  'psg-home-half',
+  'intermilan-home-half',
+  'alnassr-home-half',
+  'intermiami-home-half',
+];
+
+const uniformProducts = uniformProductIds
+  .map((id) => products.find((product) => product.id === id))
+  .filter((product) => product !== undefined);
+
 const featuredProducts = featuredProductIds
   .map((id) => products.find((product) => product.id === id))
   .filter((product) => product !== undefined);
@@ -64,24 +82,32 @@ const featuredProducts = featuredProductIds
         </aside>
       </div>
       <section className="featured-section">
-        <div className="section-heading">
-          <h2>Featured</h2>
-          <Link href="/shop?view=products">
-            View All <ArrowRight size={14} />
-          </Link>
-        </div>
-        <CatalogueStatus />
-        <ProductGrid products={featuredProducts} compact />
-      </section>
+  <div className="section-heading">
+    <h2>Featured</h2>
+  </div>
+
+  <CatalogueStatus />
+  <ProductGrid products={featuredProducts} compact />
+</section>
       <section className="home-collection">
-        <div className="section-heading">
-          <h2>Find your uniform</h2>
-          <Link href="/collections">
-            Collections <ArrowRight size={14} />
-          </Link>
-        </div>
-        {catalogue.collections().find((c) => c.id === 'urban') && <CollectionBanner collection={catalogue.collections().find((c) => c.id === 'urban')!} />}
-      </section>
+  <div className="section-heading">
+    <h2>Find your uniform</h2>
+    <Link href="/shop?category=Jerseys&limit=50">
+      View All <ArrowRight size={14} />
+    </Link>
+  </div>
+
+  <ProductGrid products={uniformProducts} compact />
+
+  <div className="home-collection-footer">
+    <Link
+      className="button outline"
+      href="/shop?category=Jerseys&limit=50"
+    >
+      View All <ArrowRight size={14} />
+    </Link>
+  </div>
+</section>
       <p className="brand-footnote">{brand.subtitle}</p>
     </div>
   );
