@@ -1,6 +1,12 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { Shop, Welcome } from '@/components/screens/storefront';
+import {
+  Shop,
+  Originals,
+  Upcomings,
+  Welcome,
+} from '@/components/screens/storefront';
+
 import { ComingSoonPage } from '@/components/screens/coming-soon';
 import { ProductDetail } from '@/components/screens/product-detail';
 import { Cart, Wishlist } from '@/components/screens/cart-wishlist';
