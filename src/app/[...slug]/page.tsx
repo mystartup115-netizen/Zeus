@@ -21,6 +21,9 @@ export const dynamic = 'force-dynamic';
 const routes: Record<string, React.ReactNode> = {
   shop: <Shop />,
   search: <Shop search />,
+  'coming-soon/originals': <ComingSoonPage kind="originals" />,
+  'coming-soon/upcomings': <ComingSoonPage kind="upcomings" />,
+  'coming-soon/prime': <ComingSoonPage kind="prime" />,
   originals: <Originals />,
   collections: <Originals collectionsPage />,
   upcomings: <Upcomings />,
