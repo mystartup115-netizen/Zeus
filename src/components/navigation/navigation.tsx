@@ -7,14 +7,14 @@ export const destinations = [
   { href: '/', label: 'Home', icon: House },
   { href: '/originals', label: 'Originals', icon: Star },
   { href: '/upcomings', label: 'Upcomings', icon: CalendarDays },
-  { href: '/account/membership', label: 'Member', icon: Crown },
+  { href: '/account/membership', label: 'PRIME', icon: Crown },
   { href: '/account', label: 'My Account', icon: UserRound },
 ];
 const mobileDestinations = [
   { href: '/', label: 'Home', icon: House },
   { href: '/originals', label: 'Originals', icon: Star },
   { href: '/upcomings', label: 'Upcomings', icon: CalendarDays },
-  { href: '/account/membership', label: 'Member', icon: Crown },
+  { href: '/account/membership', label: 'PRIME', icon: Crown },
   { href: '/account', label: 'My Account', icon: UserRound },
 ];
 export function Navigation({ desktop = false }: { desktop?: boolean }) {
@@ -52,7 +52,7 @@ export function Navigation({ desktop = false }: { desktop?: boolean }) {
                 size={21}
                 strokeWidth={active ? 2.4 : 1.6}
                 fill={
-                  active && ['Home', 'Originals', 'Member'].includes(label) ? 'currentColor' : 'none'
+                  active && ['Home', 'Originals', 'PRIME'].includes(label) ? 'currentColor' : 'none'
                 }
               />
             </span>
