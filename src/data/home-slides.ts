@@ -30,4 +30,27 @@ export const homeSlides = [
     buttonLabel: 'Shop Footwear',
     href: '/shop?category=Footwear',
   },
+  
+  {
+    id: 'accessories',
+    eyebrow: 'THE FINISHING TOUCH',
+    title: 'Details Make the Difference',
+    description: 'Complete your look with everyday essentials.',
+    image: '/images/accessories.webp',
+    alt: 'Clubside accessories collection',
+    buttonLabel: 'Explore Accessories',
+    href: '/shop?category=Accessories',
+  },
+  {
+    id: 'jacket-collection',
+    eyebrow: 'STYLE IN MOTION',
+    title: 'Layer Up Your Style',
+    description: 'Discover jackets made for everyday movement.',
+    image: '/images/jacket.webp',
+    alt: 'Clubside jacket collection',
+    buttonLabel: 'Explore Jackets',
+    href: '/shop?category=Jackets',
+  },
+
+  
 ];
