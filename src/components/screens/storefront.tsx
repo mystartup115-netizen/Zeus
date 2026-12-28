@@ -18,10 +18,10 @@ export function Home() {
   const products = catalogue.list();
   // MANUALLY SELECT PRODUCTS FOR HOMEPAGE FEATURED SECTION
 const featuredProductIds = [
-  'product-id-1',
-  'product-id-2',
-  'product-id-3',
-  'product-id-4',
+  'realmadrid-home-half',
+  'realmadrid-away-half',
+  'realmadrid-third-full',
+  'barcelona-home-half',
 ];
 
 const featuredProducts = featuredProductIds
