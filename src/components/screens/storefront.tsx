@@ -16,6 +16,17 @@ import { HeroCarousel } from '@/components/product/hero-carousel';
 export function Home() {
   const catalogue = useCatalogue();
   const products = catalogue.list();
+  // MANUALLY SELECT PRODUCTS FOR HOMEPAGE FEATURED SECTION
+const featuredProductIds = [
+  'product-id-1',
+  'product-id-2',
+  'product-id-3',
+  'product-id-4',
+];
+
+const featuredProducts = featuredProductIds
+  .map((id) => products.find((product) => product.id === id))
+  .filter((product) => product !== undefined);
   return (
     <div className="home-page page">
       <HomeHeader />
@@ -60,7 +71,7 @@ export function Home() {
           </Link>
         </div>
         <CatalogueStatus />
-        <ProductGrid products={products.slice(0, 4)} compact />
+        <ProductGrid products={featuredProducts} compact />
       </section>
       <section className="home-collection">
         <div className="section-heading">
