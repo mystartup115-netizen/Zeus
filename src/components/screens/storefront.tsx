@@ -60,7 +60,7 @@ export function Home() {
           </Link>
         </div>
         <CatalogueStatus />
-        <ProductGrid products={products.slice(0, 3)} compact />
+        <ProductGrid products={products.slice(0, 4)} compact />
       </section>
       <section className="home-collection">
         <div className="section-heading">
