@@ -5,16 +5,16 @@ import { CalendarDays, Crown, House, ShoppingBag, Star, UserRound } from 'lucide
 import { useAuth } from '@/store/auth';
 export const destinations = [
   { href: '/', label: 'Home', icon: House },
-  { href: '/originals', label: 'Originals', icon: Star },
-  { href: '/upcomings', label: 'Upcomings', icon: CalendarDays },
-  { href: '/account/membership', label: 'PRIME', icon: Crown },
+  { href: '/coming-soon/originals', label: 'Originals', icon: Star },
+  { href: '/coming-soon/upcomings', label: 'Upcomings', icon: CalendarDays },
+  { href: '/coming-soon/prime', label: 'PRIME', icon: Crown },
   { href: '/account', label: 'My Account', icon: UserRound },
 ];
 const mobileDestinations = [
   { href: '/', label: 'Home', icon: House },
-  { href: '/originals', label: 'Originals', icon: Star },
-  { href: '/upcomings', label: 'Upcomings', icon: CalendarDays },
-  { href: '/account/membership', label: 'PRIME', icon: Crown },
+  { href: '/coming-soon/originals', label: 'Originals', icon: Star },
+  { href: '/coming-soon/upcomings', label: 'Upcomings', icon: CalendarDays },
+  { href: '/coming-soon/prime', label: 'PRIME', icon: Crown },
   { href: '/account', label: 'My Account', icon: UserRound },
 ];
 export function Navigation({ desktop = false }: { desktop?: boolean }) {
@@ -28,17 +28,17 @@ export function Navigation({ desktop = false }: { desktop?: boolean }) {
       {(desktop ? destinations : mobileDestinations).map(
           ({ href, label, icon: Icon }) => {
         const active =
-          href === '/account/membership'
-              ? path === '/account/membership'
+            href === '/coming-soon/prime'
+              ? path === href
               : href === '/account'
                 ? path === '/account' ||
                   (path.startsWith('/account/') &&
                     path !== '/account/membership') ||
                   path === '/wishlist'
-                  : href === '/'
-                    ? path === '/' || path === '/shop' || path === '/search'
-                    : path.startsWith(href) ||
-                      (href === '/originals' && path === '/collections');
+                : href === '/'
+                  ? path === '/' || path === '/shop' || path === '/search'
+                  : path === href || path.startsWith(`${href}/`) ||
+                    (href === '/originals' && path === '/collections');
         return (
           <Link
             key={href}
