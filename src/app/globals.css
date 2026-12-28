@@ -3002,4 +3002,14 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
   }
 }
 
+.home-collection-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.home-collection-footer .button {
+  min-width: 170px;
+}
+
 
