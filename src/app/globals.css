@@ -2853,8 +2853,9 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
 @media (max-width: 767px) {
 
   /* Make featured product cards bigger */
-  .featured-section .product-grid.compact {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .featured-section .product-grid.compact,
+.home-collection .product-grid.compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px 14px;
   }
 
